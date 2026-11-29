@@ -1,5 +1,5 @@
-import type { Product } from "../types.ts";
-import { formatPrice } from "../formatPrice.ts";
+import type { Product } from "../types/product.ts";
+import { formatPrice } from "../utils/formatPrice.ts";
 import "./ProductCard.css";
 import { Link } from 'react-router'
 

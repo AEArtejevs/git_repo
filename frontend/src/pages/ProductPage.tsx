@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
-import type { Product } from "../types.ts";
-import { getProduct } from "../api.ts";
-import { formatPrice } from "../formatPrice.ts";
+import type { Product } from "../types/product.ts";
+import { getProduct } from "../api/products.ts";
+import { formatPrice } from "../utils/formatPrice.ts";
 import "./ProductPage.css";
 
 function ProductPage() {
