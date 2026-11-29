@@ -1,12 +1,11 @@
 import Header from './components/Header.tsx'
+import ProductList from './pages/ProductList.tsx'
 
 function App() {
   return (
     <>
       <Header />
-      <main className="container">
-        <h1>All products</h1>
-      </main>
+      <ProductList />
     </>
 
   )
