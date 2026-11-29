@@ -1,8 +1,14 @@
+import Header from './components/Header.tsx'
+
 function App() {
   return (
-    <main className="container">
-      <h1>All products</h1>
-    </main>
+    <>
+      <Header />
+      <main className="container">
+        <h1>All products</h1>
+      </main>
+    </>
+
   )
 }
 
