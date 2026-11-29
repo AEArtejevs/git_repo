@@ -1,0 +1,38 @@
+/* Colors and fonts from the design, used on every page */
+:root {
+  --ink: #15171c;
+  --muted: #5a606b;
+  --border: #e3e6eb;
+  --page: #f6f7f9;
+  --card: #ffffff;
+  --accent: #1d4ed8;
+  --accent-dark: #1e3a8a;
+  --font: 'Inter', system-ui, sans-serif;
+  --font-heading: 'Space Grotesk', 'Inter', sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font-family: var(--font);
+}
+
+a {
+  color: var(--accent);
+}
+
+a:hover {
+  color: var(--accent-dark);
+}
+
+/* Keeps page content in the middle, max 1200px wide */
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 24px;
+}

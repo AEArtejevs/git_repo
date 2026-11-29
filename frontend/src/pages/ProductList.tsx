@@ -1,0 +1,47 @@
+import { useEffect, useState } from "react";
+import type { Product } from "../types.ts";
+import { getProducts } from "../api.ts";
+import ProductCard from "../components/ProductCard.tsx";
+import "./ProductList.css";
+
+function ProductList() {
+    const [products, setProducts] = useState<Product[]>([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState("");
+
+    // Runs once, when the page is shown: ask the backend for the products
+    useEffect(() => {
+        getProducts()
+            .then((data) => setProducts(data))
+            .catch(() =>
+                setError("Could not load products. Is the backend running?"),
+            )
+            .finally(() => setLoading(false));
+    }, []);
+
+    return (
+        <main className="container page">
+            <h1 className="page-title">All products</h1>
+
+            {loading && <p>Loading products…</p>}
+            {error && (
+                <p role="alert" className="error">
+                    {error}
+                </p>
+            )}
+
+            {!loading && !error && (
+                <>
+                    <p className="page-subtitle">{products.length} products</p>
+                    <div className="product-grid">
+                        {products.map((product) => (
+                            <ProductCard key={product.id} product={product} />
+                        ))}
+                    </div>
+                </>
+            )}
+        </main>
+    );
+}
+
+export default ProductList;
