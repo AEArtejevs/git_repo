@@ -1,6 +1,7 @@
 import type { Product } from "../types.ts";
 import { formatPrice } from "../formatPrice.ts";
 import "./ProductCard.css";
+import { Link } from 'react-router'
 
 type Props = {
     product: Product;
@@ -35,7 +36,11 @@ function ProductCard({ product }: Props) {
             </div>
 
             <div className="product-body">
-                <h2 className="product-name">{product.name}</h2>
+                <h2 className="product-name">
+                    <Link to={`/product/${product.id}`}>
+                        {product.name}
+                    </Link>
+                </h2>
                 <p
                     className={
                         soldOut

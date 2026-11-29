@@ -1,6 +1,7 @@
 import { Route, Routes } from 'react-router'
 import Header from './components/Header.tsx'
 import ProductList from './pages/ProductList.tsx'
+import ProductPage from './pages/ProductPage.tsx'
 
 function App() {
   return (
@@ -8,6 +9,7 @@ function App() {
       <Header />
       <Routes>
         <Route path="/" element={<ProductList />} />
+        <Route path="/product/:id" element={<ProductPage />} />
       </Routes>
     </>
   )
