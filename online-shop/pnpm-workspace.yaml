@@ -3,3 +3,10 @@ allowBuilds:
   '@prisma/engines': true
   'esbuild': true
   prisma: true
+
+# OVERRIDES = "whoever asks for this package, give them this version instead".
+# Prisma and Jest bring old versions of these 2 packages that have security holes.
+# We can't change Prisma or Jest, so we force the fixed versions here.
+overrides:
+  'cross-spawn@>=7.0.0 <7.1.0': '^7.1.0' # old 7.0.x has a hole -> use 7.1 or newer
+  'effect@<=3.22.0': '^3.22.1' # old version has a hole -> use 3.22.1 or newer
