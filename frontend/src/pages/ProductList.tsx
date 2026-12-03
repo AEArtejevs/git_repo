@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import type { Product } from "../types.ts";
-import { getProducts } from "../api.ts";
+import type { Product } from "../types/product.ts";
+import { getProducts } from "../api/products.ts";
 import ProductCard from "../components/ProductCard.tsx";
 import "./ProductList.css";
 

@@ -1,7 +1,8 @@
-import type { Product } from "../types.ts";
-import { formatPrice } from "../formatPrice.ts";
+import type { Product } from "../types/product.ts";
+import { formatPrice } from "../utils/formatPrice.ts";
 import "./ProductCard.css";
 import { Link } from 'react-router'
+import { useCart } from "../context/CartContext.ts";
 
 type Props = {
     product: Product;
@@ -14,6 +15,8 @@ function stockText(stock: number): string {
 }
 
 function ProductCard({ product }: Props) {
+    // add() puts a product into the shared cart (see context/CartProvider.tsx)
+    const { add } = useCart();
     const soldOut = product.stock === 0;
 
     return (
@@ -59,6 +62,8 @@ function ProductCard({ product }: Props) {
                         type="button"
                         className="add-button"
                         disabled={soldOut}
+                        // onClick runs when the button is clicked: add 1 piece of this product
+                        onClick={() => add(product, 1)}
                     >
                         {soldOut ? "Sold out" : "Add to cart"}
                     </button>

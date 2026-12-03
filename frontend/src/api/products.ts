@@ -1,7 +1,5 @@
-import type { Product } from './types.ts'
-
-// Where the backend runs. Can be changed in .env with VITE_API_URL.
-const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:3000'
+import type { Product } from '../types/product.ts'
+import { API_URL } from './config.ts'
 
 export async function getProducts(): Promise<Product[]> {
     const response = await fetch(`${API_URL}/products`)

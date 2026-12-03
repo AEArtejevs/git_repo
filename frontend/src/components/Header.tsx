@@ -1,7 +1,12 @@
 import { Link, NavLink } from 'react-router'
+import { useCart } from '../context/CartContext.ts'
 import './Header.css'
 
 function Header() {
+  // count = how many pieces are in the cart. It comes from the shared cart memory,
+  // so the number updates by itself whenever a product is added anywhere.
+  const { count } = useCart()
+
   return (
     <header className="header">
       <div className="container header-inner">
@@ -19,9 +24,10 @@ function Header() {
           </NavLink>
         </nav>
 
-        <Link to="/cart" className="cart-button" aria-label="Cart, 0 items">
+        {/* aria-label is what screen readers say, e.g. "Cart, 3 items" */}
+        <Link to="/cart" className="cart-button" aria-label={`Cart, ${count} items`}>
           Cart
-          <span className="cart-count">0</span>
+          <span className="cart-count">{count}</span>
         </Link>
       </div>
     </header>

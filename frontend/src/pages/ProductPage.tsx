@@ -1,12 +1,15 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
-import type { Product } from "../types.ts";
-import { getProduct } from "../api.ts";
-import { formatPrice } from "../formatPrice.ts";
+import type { Product } from "../types/product.ts";
+import { getProduct } from "../api/products.ts";
+import { formatPrice } from "../utils/formatPrice.ts";
 import "./ProductPage.css";
+import { useCart } from "../context/CartContext.ts";
 
 function ProductPage() {
     const { id } = useParams();
+    // add() puts a product into the shared cart (see context/CartProvider.tsx)
+    const { add } = useCart();
     const [product, setProduct] = useState<Product | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
@@ -101,7 +104,12 @@ function ProductPage() {
                                     setQuantity(Number(event.target.value))
                                 }
                             />
-                            <button type="button" className="add-button">
+                            {/* Adds the chosen number of pieces to the shared cart */}
+                            <button
+                                type="button"
+                                className="add-button"
+                                onClick={() => add(product, quantity)}
+                            >
                                 Add to cart
                             </button>
                         </div>

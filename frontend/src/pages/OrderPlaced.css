@@ -1,0 +1,59 @@
+/* Styles for the order placed page (pages/OrderPlaced.tsx).
+   It reuses .checkout-box and .checkout-items (Checkout.css) and
+   .cart-summary-row and .cart-main-button (Cart.css). */
+
+/* A narrow column in the middle of the screen */
+.order-placed {
+  max-width: 720px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+/* Tick, heading and text centred above the box */
+.order-placed-top {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+}
+
+.order-placed-top p {
+  margin: 0;
+}
+
+/* The green circle with the tick */
+.order-placed-icon {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: #dcfce7;
+  color: #166534;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Order number and date on the left, status on the right */
+.order-placed-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.order-placed-head p {
+  margin: 0;
+}
+
+/* The yellow "Pending" label */
+.status-pending {
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: #fef3c7;
+  color: #92400e;
+  font-size: 13px;
+  font-weight: 600;
+}

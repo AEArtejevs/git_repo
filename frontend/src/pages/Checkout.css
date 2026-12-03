@@ -1,0 +1,95 @@
+/* Styles for the checkout page (pages/Checkout.tsx).
+   The two-column layout, summary box and blue button come from Cart.css
+   (.cart-layout, .cart-summary, .cart-main-button), so the pages look the same. */
+
+/* Left column: the steps under each other */
+.checkout-steps {
+  flex: 999 1 560px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* One white box per step */
+.checkout-box {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 24px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+
+.checkout-box h2 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.checkout-box label {
+  font-size: 14px;
+  font-weight: 500;
+  color: #3f4550;
+}
+
+/* The customer dropdown */
+.checkout-box select {
+  max-width: 420px;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1px solid #cdd2da;
+  border-radius: 10px;
+  background: var(--card);
+  font: inherit;
+  color: var(--ink);
+}
+
+/* The list of products: name on the left, price on the right */
+.checkout-items {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.checkout-items li {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+/* The light blue info box about the order status */
+.checkout-note {
+  margin: 0;
+  padding: 16px 20px;
+  border: 1px solid #c7d2fe;
+  border-radius: 14px;
+  background: #eef2ff;
+  color: #1e3a8a;
+  line-height: 1.5;
+}
+
+/* "Place order" is a real <button> (it sends data), styled like the blue link buttons */
+.place-order-button {
+  min-height: 50px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--accent);
+  color: #ffffff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Grey while the order is being sent */
+.place-order-button:disabled {
+  background: #9aa1ad;
+  cursor: wait;
+}
