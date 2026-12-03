@@ -57,6 +57,11 @@ jobs:
       - name: Install packages
         run: pnpm install --frozen-lockfile
 
+      # 4b. Security check: compare our packages with a public list of known holes.
+      #     Fails if a hole is "high" or "critical". Smaller ones are only shown.
+      - name: Security check
+        run: pnpm audit --audit-level high
+
       # 5. Create the Prisma client code from schema.prisma.
       #    It is not in Git (it is generated), so CI must make it before
       #    anything that imports it.
@@ -83,6 +88,8 @@ jobs:
       #    Last, because it only makes sense if everything above passed.
       - name: Build
         run: pnpm build
+
+
 
   # SECOND JOB: checks the website (the React app in frontend/).
   # It runs at the same time as "test", on its own computer.
@@ -116,6 +123,11 @@ jobs:
       # 4. Install the same package versions as on our laptop
       - name: Install packages
         run: pnpm install --frozen-lockfile
+
+      # 4b. Security check: compare our packages with a public list of known holes.
+      #     Fails if a hole is "high" or "critical". Smaller ones are only shown.
+      - name: Security check
+        run: pnpm audit --audit-level high
 
       # 5. Look for mistakes in the code (without running it)
       - name: Lint
