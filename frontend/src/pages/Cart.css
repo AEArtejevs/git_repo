@@ -1,0 +1,148 @@
+/* Styles for the cart page (pages/Cart.tsx) */
+
+/* Two columns: the lines on the left, the summary on the right.
+   flex-wrap lets the summary move under the lines on a phone. */
+.cart-layout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 32px;
+  align-items: flex-start;
+}
+
+/* The list of products. list-style: none removes the bullet points. */
+.cart-lines {
+  flex: 999 1 560px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+
+/* One product line: name, quantity, sum and remove button in a row */
+.cart-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px;
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--border);
+}
+
+/* No line under the last product */
+.cart-line:last-child {
+  border-bottom: 0;
+}
+
+.cart-line-name {
+  flex: 1 1 180px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.cart-line-name a {
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.cart-line-name span {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.cart-line-quantity {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.cart-line-quantity input {
+  width: 80px;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 1px solid #cdd2da;
+  border-radius: 10px;
+  font: inherit;
+  color: var(--ink);
+}
+
+.cart-line-sum {
+  width: 96px;
+  text-align: right;
+  font-weight: 600;
+}
+
+.remove-button {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid #fca5a5;
+  border-radius: 10px;
+  background: var(--card);
+  color: #b91c1c;
+  font: inherit;
+  cursor: pointer;
+}
+
+/* The box on the right with the total */
+.cart-summary {
+  flex: 1 1 300px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 24px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+
+.cart-summary h2 {
+  margin: 0;
+  font-size: 20px;
+}
+
+/* One row of the summary: text on the left, price on the right */
+.cart-summary-row {
+  display: flex;
+  justify-content: space-between;
+  color: #3f4550;
+}
+
+.cart-summary-total {
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  color: var(--ink);
+  font-size: 20px;
+  font-weight: 700;
+}
+
+/* The big blue link that looks like a button */
+.cart-main-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 50px;
+  padding: 0 22px;
+  border-radius: 10px;
+  background: var(--accent);
+  color: #ffffff;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.cart-main-button:hover {
+  color: #ffffff;
+}
+
+/* Empty cart message, everything in a column */
+.empty-cart {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
