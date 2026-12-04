@@ -1,7 +1,11 @@
 # CI = Continuous Integration.
-# GitHub runs these steps on a fresh computer for every pull request to main
-# and every push to main. If any step fails, the run is red and
-# protected main blocks the merge.
+# GitHub runs these steps on a fresh computer for every pull request to main and every push to main. If any step fails, the run is red and protected main blocks the merge.
+#
+# ABOUT "uses: name@long-code" BELOW:
+# "uses" downloads a ready-made step that someone else wrote.
+# A short name like @v4 is only a label. Its owner can move it to new code at any time, so if the owner gets hacked, our CI would run bad code.
+# The long code is the exact version (commit id). It can never change, so CI always runs exactly the code we chose.
+# "# v4.4.0" after it is only a reminder of which version that is.
 name: CI
 
 # WHEN to run
@@ -10,6 +14,13 @@ on:
     branches: [main] # every PR that wants to go into main
   push:
     branches: [main] # every merge into main
+
+# Every time CI runs, GitHub gives it a key so it can use our repo.
+# Without this block, that key could also change our code.
+# CI only needs to look at the code, so the key can only READ.
+# Safer: if a tool used in CI is hacked, it still can't change our repo.
+permissions:
+  contents: read # for actions/checkout
 
 jobs:
   # IMPORTANT: keep the job name "test".
@@ -24,17 +35,17 @@ jobs:
     steps:
       # 1. Download the code of this branch onto the CI computer
       - name: Get the code
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
       # 2. Install pnpm (the package manager we use)
       - name: Install pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
         with:
           version: 10
 
       # 3. Install Node.js and remember downloaded packages between runs (cache = faster)
       - name: Install Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 24
           cache: pnpm
@@ -45,6 +56,11 @@ jobs:
       #    so CI never quietly uses different versions than your laptop.
       - name: Install packages
         run: pnpm install --frozen-lockfile
+
+      # 4b. Security check: compare our packages with a public list of known holes.
+      #     Fails if a hole is "high" or "critical". Smaller ones are only shown.
+      - name: Security check
+        run: pnpm audit --audit-level high
 
       # 5. Create the Prisma client code from schema.prisma.
       #    It is not in Git (it is generated), so CI must make it before
@@ -70,5 +86,54 @@ jobs:
 
       # 9. Build the app into dist/, the same as for running it for real.
       #    Last, because it only makes sense if everything above passed.
+      - name: Build
+        run: pnpm build
+
+
+
+  # SECOND JOB: checks the website (the React app in frontend/).
+  # It runs at the same time as "test", on its own computer.
+  # If the website is broken, the PR turns red.
+  frontend:
+    runs-on: ubuntu-latest # a fresh Linux computer from GitHub
+    defaults:
+      run:
+        working-directory: frontend # run every command inside frontend/
+
+    steps:
+      # 1. Download our code
+      - name: Get the code
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      # 2. Install pnpm (the tool that installs packages)
+      - name: Install pnpm
+        uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
+        with:
+          version: 10
+
+      # 3. Install Node.js (runs JavaScript).
+      #    It also saves downloaded packages, so the next run is faster.
+      - name: Install Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml # the website's package list
+
+      # 4. Install the same package versions as on our laptop
+      - name: Install packages
+        run: pnpm install --frozen-lockfile
+
+      # 4b. Security check: compare our packages with a public list of known holes.
+      #     Fails if a hole is "high" or "critical". Smaller ones are only shown.
+      - name: Security check
+        run: pnpm audit --audit-level high
+
+      # 5. Look for mistakes in the code (without running it)
+      - name: Lint
+        run: pnpm lint
+
+      # 6. Check the code and make the final website files.
+      #    Fails if something is wrong, e.g. a missing import.
       - name: Build
         run: pnpm build
