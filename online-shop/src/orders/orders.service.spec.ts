@@ -20,7 +20,7 @@ describe('OrdersService', () => {
 
   // COUNTERS ===============================================================================
 
-  it('create counts 1 tried and 1 saved order', async () => {
+  it('create counts the attempt and the saved order', async () => {
     // Arrange: a fake database that saves the order
     const fakePrisma = { order: { create: async () => ({ id: 1 }) } };
     const counters = new ObservabilityService(); // new counters, start at 0
@@ -34,7 +34,7 @@ describe('OrdersService', () => {
     expect((await counters.ordersCreated.get()).values[0].value).toBe(1);
   });
 
-  it('create counts a tried order but not a saved one when saving fails', async () => {
+  it('create counts only the attempt when saving fails', async () => {
     // Arrange: a fake database that breaks
     const fakePrisma = { order: { create: async () => { throw new Error('database down'); } } };
     const counters = new ObservabilityService();
@@ -43,7 +43,7 @@ describe('OrdersService', () => {
     // Act: create must fail
     await expect(service.create({ userId: 1, total: 1000, items: [] })).rejects.toThrow('database down');
 
-    // Assert: "tried" went up, "saved" stayed 0
+    // Assert: the attempt is counted, the saved order is not
     expect((await counters.ordersAttempted.get()).values[0].value).toBe(1);
     expect((await counters.ordersCreated.get()).values[0].value).toBe(0);
   });

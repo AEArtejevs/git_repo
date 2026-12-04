@@ -23,7 +23,7 @@ export class OrdersService {
     }
 
     async create(order: Pick<Order, 'userId' | 'total' | 'items'>) {
-        this.observability.ordersAttempted.inc(); // +1 "tried"
+        this.observability.ordersAttempted.inc(); // count every attempt to create an order
         const saved = await this.prisma.order.create({
             data: {
                 userId: order.userId,
@@ -39,7 +39,7 @@ export class OrdersService {
             include: { user: true, items: { include: { product: true } } },
         });
 
-        this.observability.ordersCreated.inc(); // +1 "saved" (only if saving worked)
+        this.observability.ordersCreated.inc(); // count the order only if saving worked
         return saved;
     }
 

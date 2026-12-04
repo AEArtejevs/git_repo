@@ -4,9 +4,10 @@ import { AppService } from './app.service';
 import { ProductsModule } from './products/products.module';
 import { UsersModule } from './users/users.module';
 import { OrdersModule } from './orders/orders.module';
+import { ObservabilityModule } from './observability/observability.module';
 
 @Module({
-  imports: [ProductsModule, UsersModule, OrdersModule],
+  imports: [ProductsModule, UsersModule, OrdersModule,ObservabilityModule], // ObservabilityModule = counters + GET /metrics
   controllers: [AppController],
   providers: [AppService],
 })
