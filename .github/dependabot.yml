@@ -1,0 +1,28 @@
+# DEPENDABOT = a free GitHub robot that keeps our packages up to date.
+# Once a week it checks for newer versions. If it finds one,
+# it opens a pull request. CI tests it, and we decide if we merge it.
+version: 2 # the format of this file (always 2)
+
+updates:
+  # 1. Backend packages (online-shop/package.json)
+  - package-ecosystem: npm # npm = JavaScript packages (works with pnpm too)
+    directory: /online-shop
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 3 # max 3 open PRs at once, so we don't get flooded
+
+  # 2. Website packages (frontend/package.json)
+  - package-ecosystem: npm
+    directory: /frontend
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 3
+
+  # 3. The ready-made CI steps in our workflows ("uses: name@long-code").
+  #    Dependabot also updates the long code and the "# v4.4.0" reminder.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 3
+    
