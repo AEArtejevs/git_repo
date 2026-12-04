@@ -1,11 +1,13 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { Order } from './order.entity';
-
+import { ObservabilityService } from '../observability/observability.service';
 @Injectable()
 export class OrdersService {
-    constructor(private readonly prisma: PrismaService) { }
-
+    constructor(
+        private readonly prisma: PrismaService,
+        private readonly observability: ObservabilityService, // the counters
+    ) { }
     getAll() {
         return this.prisma.order.findMany({
             orderBy: { id: 'asc' },
@@ -20,8 +22,9 @@ export class OrdersService {
         });
     }
 
-    create(order: Pick<Order, 'userId' | 'total' | 'items'>) {
-        return this.prisma.order.create({
+    async create(order: Pick<Order, 'userId' | 'total' | 'items'>) {
+        this.observability.ordersAttempted.inc(); // +1 "tried"
+        const saved = await this.prisma.order.create({
             data: {
                 userId: order.userId,
                 total: order.total,
@@ -35,6 +38,9 @@ export class OrdersService {
             },
             include: { user: true, items: { include: { product: true } } },
         });
+
+        this.observability.ordersCreated.inc(); // +1 "saved" (only if saving worked)
+        return saved;
     }
 
     update(id: number, order: Partial<Pick<Order, 'status' | 'total'>>) {
