@@ -1,0 +1,5 @@
+# Files Docker must NOT copy into the image
+node_modules
+dist
+src/generated
+.env
