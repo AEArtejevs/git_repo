@@ -1,0 +1,34 @@
+# RELEASE = when we push a tag like v1.0.0, GitHub builds our Docker image
+# and saves it on GitHub (ghcr.io), so any server can download and run it.
+name: Release
+
+# WHEN to run: only when a tag that starts with "v" is pushed
+on:
+  push:
+    tags: ["v*"]
+
+# What the GitHub key may do here:
+# read the code, and write (upload) the image
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  image:
+    runs-on: ubuntu-latest # a fresh Linux computer from GitHub
+    steps:
+      # 1. Download our code
+      - name: Get the code
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      # 2. Log in to GitHub's image storage with the key GitHub gives every run
+      - name: Log in to ghcr.io
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+
+      # 3. Build the image, named after the tag (for example online-shop:v1.0.0)
+      - name: Build the image
+        run: docker build -f online-shop/docker/Dockerfile -t ghcr.io/aeartejevs/online-shop:${{ github.ref_name }} online-shop
+
+      # 4. Upload the image to ghcr.io
+      - name: Upload the image
+        run: docker push ghcr.io/aeartejevs/online-shop:${{ github.ref_name }}
