@@ -137,3 +137,73 @@ jobs:
       #    Fails if something is wrong, e.g. a missing import.
       - name: Build
         run: pnpm build
+
+  # THIRD JOB: integration tests with a REAL database.
+  # GitHub starts an empty Postgres next to the job, then we build the tables,
+  # fill them with the seed data and run test/app.e2e-spec.ts.
+  integration:
+    runs-on: ubuntu-latest # a fresh Linux computer from GitHub
+    defaults:
+      run:
+        working-directory: online-shop # run every command inside online-shop/
+
+    # An empty Postgres 17 database that only lives while this job runs
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: shop
+          POSTGRES_PASSWORD: shop
+          POSTGRES_DB: shop
+        ports:
+          - 5432:5432
+        # Wait until the database is ready before the steps start
+        options: >-
+          --health-cmd "pg_isready -U shop"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    # Where the app finds the database (only a test database, so the password is not a secret)
+    env:
+      DATABASE_URL: postgresql://shop:shop@localhost:5432/shop
+
+    steps:
+      # 1. Download our code
+      - name: Get the code
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      # 2. Install pnpm
+      - name: Install pnpm
+        uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
+        with:
+          version: 10
+
+      # 3. Install Node.js and remember downloaded packages
+      - name: Install Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: online-shop/pnpm-lock.yaml
+
+      # 4. Install the same package versions as on our laptop
+      - name: Install packages
+        run: pnpm install --frozen-lockfile
+
+      # 5. Create the Prisma client code from schema.prisma
+      - name: Generate Prisma client
+        run: pnpm exec prisma generate
+
+      # 6. Build the tables from our migration files.
+      #    If a migration is broken, this step fails.
+      - name: Run migrations
+        run: pnpm exec prisma migrate deploy
+
+      # 7. Fill the tables with the test data from prisma/seed.ts
+      - name: Load seed data
+        run: pnpm exec prisma db seed
+
+      # 8. Start the app and send real requests to it
+      - name: Integration tests
+        run: pnpm test:e2e
