@@ -1,3 +1,4 @@
+import { Logger } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { OrdersService } from './orders.service';
 import { PrismaService } from '../prisma/prisma.service';
@@ -47,5 +48,20 @@ describe('OrdersService', () => {
     expect((await counters.ordersAttempted.get()).values[0].value).toBe(1);
     expect((await counters.ordersCreated.get()).values[0].value).toBe(0);
   });
-  
+
+  // LOGS ===================================================================================
+
+  it('create writes an order_create_failed log line when saving fails', async () => {
+    // Arrange: a fake database that breaks, and a spy that catches log lines
+    const fakePrisma = { order: { create: async () => { throw new Error('database down'); } } };
+    const service = new OrdersService(fakePrisma as unknown as PrismaService, new ObservabilityService());
+    const logSpy = jest.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined); // catch the line instead of printing it
+
+    // Act
+    await expect(service.create({ userId: 7, total: 1000, items: [] })).rejects.toThrow('database down');
+
+    // Assert: one log line with the event name, the user and the reason
+    expect(logSpy).toHaveBeenCalledWith({ event: 'order_create_failed', userId: 7, reason: 'database down' });
+    logSpy.mockRestore(); // put the normal logger back
+  });
 });

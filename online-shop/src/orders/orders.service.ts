@@ -1,9 +1,11 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { Order } from './order.entity';
 import { ObservabilityService } from '../observability/observability.service';
 @Injectable()
 export class OrdersService {
+    private readonly logger = new Logger(OrdersService.name); // writes lines to the app's log
+
     constructor(
         private readonly prisma: PrismaService,
         private readonly observability: ObservabilityService, // the counters
@@ -37,6 +39,14 @@ export class OrdersService {
                 },
             },
             include: { user: true, items: { include: { product: true } } },
+        }).catch((error: unknown) => {
+            // Saving failed: write one log line that says which user and why
+            this.logger.error({
+                event: 'order_create_failed',
+                userId: order.userId,
+                reason: error instanceof Error ? error.message : 'unknown error',
+            });
+            throw error; // give the error back, so the request still fails
         });
 
         this.observability.ordersCreated.inc(); // count the order only if saving worked
