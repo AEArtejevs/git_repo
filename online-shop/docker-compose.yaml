@@ -10,5 +10,18 @@ services:
     volumes:
       - shop-data:/var/lib/postgresql/data
 
+  # Our app, built from docker/Dockerfile
+  api:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    environment:
+      DATABASE_URL: postgresql://shop:shop@db:5432/shop # "db" = the database service above
+    ports:
+      - "3000:3000"
+    depends_on:
+      - db # start the database first
+    restart: on-failure # if the database is not ready yet, try again
+
 volumes:
   shop-data:
