@@ -1,0 +1,28 @@
+@baseUrl = http://localhost:3000
+
+### 1. Show the order counters
+GET {{baseUrl}}/metrics
+
+### 2. Create an order that works. Both counters go up by 1.
+POST {{baseUrl}}/orders
+Content-Type: application/json
+
+{
+    "userId": 1,
+    "total": 1999,
+    "items": [
+        { "productId": 1, "quantity": 1, "price": 1999 }
+    ]
+}
+
+### 3. Create an order that fails, because user 999 does not exist. Only orders_attempted_total goes up.
+POST {{baseUrl}}/orders
+Content-Type: application/json
+
+{
+    "userId": 999,
+    "total": 1999,
+    "items": [
+        { "productId": 1, "quantity": 1, "price": 1999 }
+    ]
+}
