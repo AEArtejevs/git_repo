@@ -32,6 +32,12 @@ describe('Shop (integration)', () => {
     expect(response.body[0].name).toBe('Wireless Mouse');
   });
 
+  it('GET /health says ok when the database answers', async () => {
+    const response = await request(app.getHttpServer()).get('/health').expect(200);
+
+    expect(response.body).toEqual({ status: 'ok' });
+  });
+
   it('POST /orders saves an order in the database', async () => {
     // Create an order for Anna (user 1): 1 mouse
     const created = await request(app.getHttpServer())
