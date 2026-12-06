@@ -3,10 +3,11 @@ import { AppService } from './app.service';
 
 @Controller()
 export class AppController {
-  constructor(private readonly appService: AppService) {}
+  constructor(private readonly appService: AppService) { }
 
-  @Get()
-  getHello(): string {
-    return this.appService.getHello();
+  // GET /health tells Docker or a monitoring tool if the app works
+  @Get('health')
+  getHealth() {
+    return this.appService.checkHealth();
   }
 }
