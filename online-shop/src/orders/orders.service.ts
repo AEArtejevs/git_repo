@@ -57,7 +57,8 @@ export class OrdersService {
         return saved;
     }
 
-    update(id: number, order: Partial<Pick<Order, 'status' | 'total'>>) {
+    async update(id: number, order: Partial<Pick<Order, 'status' | 'total'>>) {
+        await this.getOne(id); // 404 if the order does not exist
         return this.prisma.order.update({
             where: { id },
             data: order,
@@ -65,7 +66,8 @@ export class OrdersService {
         });
     }
 
-    delete(id: number) {
+    async delete(id: number) {
+        await this.getOne(id); // 404 if the order does not exist
         return this.prisma.order.delete({
             where: { id },
             include: { user: true, items: { include: { product: true } } },

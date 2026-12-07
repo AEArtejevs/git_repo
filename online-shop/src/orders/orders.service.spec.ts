@@ -75,4 +75,22 @@ describe('OrdersService', () => {
     // Act + Assert: asking for order 99 must fail with "not found"
     await expect(service.getOne(99)).rejects.toThrow(NotFoundException);
   });
+
+  it('update throws NotFound when the order does not exist', async () => {
+    // Arrange: a fake database that finds nothing
+    const fakePrisma = { order: { findUnique: async () => null } };
+    const service = new OrdersService(fakePrisma as unknown as PrismaService, new ObservabilityService());
+
+    // Act + Assert: changing order 99 must fail with "not found"
+    await expect(service.update(99, { status: 'PAID' })).rejects.toThrow(NotFoundException);
+  });
+
+  it('delete throws NotFound when the order does not exist', async () => {
+    // Arrange: a fake database that finds nothing
+    const fakePrisma = { order: { findUnique: async () => null } };
+    const service = new OrdersService(fakePrisma as unknown as PrismaService, new ObservabilityService());
+
+    // Act + Assert: deleting order 99 must fail with "not found"
+    await expect(service.delete(99)).rejects.toThrow(NotFoundException);
+  });
 });
