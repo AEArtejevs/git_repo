@@ -1,4 +1,4 @@
-import { Logger } from '@nestjs/common';
+import { Logger, NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { OrdersService } from './orders.service';
 import { PrismaService } from '../prisma/prisma.service';
@@ -63,5 +63,16 @@ describe('OrdersService', () => {
     // Assert: one log line with the event name, the user and the reason
     expect(logSpy).toHaveBeenCalledWith({ event: 'order_create_failed', userId: 7, reason: 'database down' });
     logSpy.mockRestore(); // put the normal logger back
+  });
+
+  // 404 ====================================================================================
+
+  it('getOne throws NotFound when the order does not exist', async () => {
+    // Arrange: a fake database that finds nothing
+    const fakePrisma = { order: { findUnique: async () => null } };
+    const service = new OrdersService(fakePrisma as unknown as PrismaService, new ObservabilityService());
+
+    // Act + Assert: asking for order 99 must fail with "not found"
+    await expect(service.getOne(99)).rejects.toThrow(NotFoundException);
   });
 });

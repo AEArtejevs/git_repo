@@ -1,4 +1,4 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { Order } from './order.entity';
 import { ObservabilityService } from '../observability/observability.service';
@@ -17,11 +17,15 @@ export class OrdersService {
         });
     }
 
-    getOne(id: number) {
-        return this.prisma.order.findUnique({
+    async getOne(id: number) {
+        const order = await this.prisma.order.findUnique({
             where: { id },
             include: { user: true, items: { include: { product: true } } },
         });
+        if (!order) {
+            throw new NotFoundException(`order ${id} not found`); // answers with 404
+        }
+        return order;
     }
 
     async create(order: Pick<Order, 'userId' | 'total' | 'items'>) {
