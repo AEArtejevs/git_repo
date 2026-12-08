@@ -148,4 +148,20 @@ describe('OrdersService', () => {
     // Assert: product 1 stock went down by 3
     expect(updateStock).toHaveBeenCalledWith({ where: { id: 1 }, data: { stock: { decrement: 3 } } });
   });
+
+  // UPDATE =================================================================================
+
+  it('update changes only the status, never the total', async () => {
+    // Arrange: an order that exists, and a spy that remembers what was saved
+    const updateOrder = jest.fn(async () => ({}));
+    const fakePrisma = { order: { findUnique: async () => ({ id: 1 }), update: updateOrder } };
+    const service = new OrdersService(fakePrisma as unknown as PrismaService, new ObservabilityService());
+
+    // Act: someone tries to also set the total to 1 cent
+    const body = { status: 'PAID' as const, total: 1 };
+    await service.update(1, body);
+
+    // Assert: only the status was saved
+    expect(updateOrder).toHaveBeenCalledWith(expect.objectContaining({ data: { status: 'PAID' } }));
+  });
 });

@@ -80,11 +80,11 @@ export class OrdersService {
         return saved;
     }
 
-    async update(id: number, order: Partial<Pick<Order, 'status' | 'total'>>) {
+    async update(id: number, order: Pick<Order, 'status'>) {
         await this.getOne(id); // 404 if the order does not exist
         return this.prisma.order.update({
             where: { id },
-            data: order,
+            data: { status: order.status }, // only the status can change, the total stays as saved
             include: { user: true, items: { include: { product: true } } },
         });
     }

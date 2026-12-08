@@ -22,7 +22,7 @@ export class OrdersController {
     }
 
     @Patch(':id')
-    update(@Param('id', ParseIntPipe) id: number, @Body() order: Partial<Pick<Order, 'status' | 'total'>>) {
+    update(@Param('id', ParseIntPipe) id: number, @Body() order: Pick<Order, 'status'>) {
         return this.ordersService.update(id, order);
     }
 
