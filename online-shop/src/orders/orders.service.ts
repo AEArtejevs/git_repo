@@ -1,4 +1,4 @@
-import { Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { Order } from './order.entity';
 import { ObservabilityService } from '../observability/observability.service';
@@ -28,19 +28,27 @@ export class OrdersService {
         return order;
     }
 
-    async create(order: Pick<Order, 'userId' | 'total' | 'items'>) {
+    async create(order: Pick<Order, 'userId' | 'items'>) {
         this.observability.ordersAttempted.inc(); // count every attempt to create an order
+
+        // Read the real prices from the database, never trust prices sent by the website
+        const products = await this.prisma.product.findMany({
+            where: { id: { in: order.items.map((item) => item.productId) } },
+        });
+        const items = order.items.map((item) => {
+            const product = products.find((p) => p.id === item.productId);
+            if (!product) {
+                throw new BadRequestException(`product ${item.productId} not found`); // answers with 400
+            }
+            return { productId: item.productId, quantity: item.quantity, price: product.price };
+        });
+        const total = items.reduce((sum, item) => sum + item.price * item.quantity, 0); // add up price × quantity
+
         const saved = await this.prisma.order.create({
             data: {
                 userId: order.userId,
-                total: order.total,
-                items: {
-                    create: order.items.map((item) => ({
-                        productId: item.productId,
-                        quantity: item.quantity,
-                        price: item.price,
-                    })),
-                },
+                total,
+                items: { create: items },
             },
             include: { user: true, items: { include: { product: true } } },
         }).catch((error: unknown) => {
