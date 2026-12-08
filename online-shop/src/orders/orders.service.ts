@@ -40,18 +40,33 @@ export class OrdersService {
             if (!product) {
                 throw new BadRequestException(`product ${item.productId} not found`); // answers with 400
             }
+            if (item.quantity > product.stock) {
+                throw new BadRequestException(`not enough stock for product ${item.productId}`); // answers with 400
+            }
             return { productId: item.productId, quantity: item.quantity, price: product.price };
         });
         const total = items.reduce((sum, item) => sum + item.price * item.quantity, 0); // add up price × quantity
 
-        const saved = await this.prisma.order.create({
-            data: {
-                userId: order.userId,
-                total,
-                items: { create: items },
-            },
-            include: { user: true, items: { include: { product: true } } },
-        }).catch((error: unknown) => {
+        // Lower the stock of every product that was bought
+        const lowerStock = items.map((item) =>
+            this.prisma.product.update({
+                where: { id: item.productId },
+                data: { stock: { decrement: item.quantity } }, // stock = stock - quantity
+            }),
+        );
+
+        // Save the order and lower the stock in one go: either everything is saved or nothing is
+        const [saved] = await this.prisma.$transaction([
+            this.prisma.order.create({
+                data: {
+                    userId: order.userId,
+                    total,
+                    items: { create: items },
+                },
+                include: { user: true, items: { include: { product: true } } },
+            }),
+            ...lowerStock,
+        ]).catch((error: unknown) => {
             // Saving failed: write one log line that says which user and why
             this.logger.error({
                 event: 'order_create_failed',

@@ -23,7 +23,7 @@ describe('OrdersService', () => {
 
   it('create counts the attempt and the saved order', async () => {
     // Arrange: a fake database that saves the order
-    const fakePrisma = { product: { findMany: async () => [] }, order: { create: async () => ({ id: 1 }) } };
+    const fakePrisma = { $transaction: async (steps: unknown[]) => Promise.all(steps), product: { findMany: async () => [] }, order: { create: async () => ({ id: 1 }) } };
     const counters = new ObservabilityService(); // new counters, start at 0
     const service = new OrdersService(fakePrisma as unknown as PrismaService, counters);
 
@@ -37,7 +37,7 @@ describe('OrdersService', () => {
 
   it('create counts only the attempt when saving fails', async () => {
     // Arrange: a fake database that breaks
-    const fakePrisma = { product: { findMany: async () => [] }, order: { create: async () => { throw new Error('database down'); } } };
+    const fakePrisma = { $transaction: async (steps: unknown[]) => Promise.all(steps), product: { findMany: async () => [] }, order: { create: async () => { throw new Error('database down'); } } };
     const counters = new ObservabilityService();
     const service = new OrdersService(fakePrisma as unknown as PrismaService, counters);
 
@@ -53,7 +53,7 @@ describe('OrdersService', () => {
 
   it('create writes an order_create_failed log line when saving fails', async () => {
     // Arrange: a fake database that breaks, and a spy that catches log lines
-    const fakePrisma = { product: { findMany: async () => [] }, order: { create: async () => { throw new Error('database down'); } } };
+    const fakePrisma = { $transaction: async (steps: unknown[]) => Promise.all(steps), product: { findMany: async () => [] }, order: { create: async () => { throw new Error('database down'); } } };
     const service = new OrdersService(fakePrisma as unknown as PrismaService, new ObservabilityService());
     const logSpy = jest.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined); // catch the line instead of printing it
 
@@ -99,7 +99,8 @@ describe('OrdersService', () => {
   it('create uses the database price, not the price the website sent', async () => {
     // Arrange: the database says product 1 costs 500; the fake create gives back what it would save
     const fakePrisma = {
-      product: { findMany: async () => [{ id: 1, price: 500 }] },
+      $transaction: async (steps: unknown[]) => Promise.all(steps),
+      product: { findMany: async () => [{ id: 1, price: 500, stock: 10 }], update: async () => ({}) },
       order: { create: async (args: { data: unknown }) => args.data },
     };
     const service = new OrdersService(fakePrisma as unknown as PrismaService, new ObservabilityService());
@@ -118,5 +119,33 @@ describe('OrdersService', () => {
 
     // Act + Assert: ordering product 99 must fail with 400
     await expect(service.create({ userId: 1, items: [{ id: 0, orderId: 0, productId: 99, quantity: 1, price: 1 }] })).rejects.toThrow(BadRequestException);
+  });
+
+  // STOCK ==================================================================================
+
+  it('create throws BadRequest when there is not enough stock', async () => {
+    // Arrange: only 1 piece left
+    const fakePrisma = { product: { findMany: async () => [{ id: 1, price: 500, stock: 1 }] } };
+    const service = new OrdersService(fakePrisma as unknown as PrismaService, new ObservabilityService());
+
+    // Act + Assert: buying 2 must fail with 400
+    await expect(service.create({ userId: 1, items: [{ id: 0, orderId: 0, productId: 1, quantity: 2, price: 500 }] })).rejects.toThrow(BadRequestException);
+  });
+
+  it('create lowers the stock by the amount bought', async () => {
+    // Arrange: a spy that remembers how the stock was changed
+    const updateStock = jest.fn(async () => ({}));
+    const fakePrisma = {
+      $transaction: async (steps: unknown[]) => Promise.all(steps),
+      product: { findMany: async () => [{ id: 1, price: 500, stock: 10 }], update: updateStock },
+      order: { create: async () => ({ id: 1 }) },
+    };
+    const service = new OrdersService(fakePrisma as unknown as PrismaService, new ObservabilityService());
+
+    // Act: buy 3
+    await service.create({ userId: 1, items: [{ id: 0, orderId: 0, productId: 1, quantity: 3, price: 500 }] });
+
+    // Assert: product 1 stock went down by 3
+    expect(updateStock).toHaveBeenCalledWith({ where: { id: 1 }, data: { stock: { decrement: 3 } } });
   });
 });
