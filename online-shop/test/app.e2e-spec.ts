@@ -65,4 +65,43 @@ describe('Shop (integration)', () => {
     expect(metrics.text).toContain('orders_attempted_total 2');
     expect(metrics.text).toContain('orders_created_total 1');
   });
+
+  // STOCK: these run after the metrics test, so they do not change its counts
+
+  it('POST /orders lowers the stock by the amount bought', async () => {
+    // Arrange: read how many USB-C cables (product 3) are in stock now
+    const before = await request(app.getHttpServer()).get('/products/3').expect(200);
+
+    // Act: Anna buys 2 cables
+    await request(app.getHttpServer())
+      .post('/orders')
+      .send({ userId: 1, items: [{ productId: 3, quantity: 2 }] })
+      .expect(201);
+
+    // Assert: the database now has 2 fewer
+    const after = await request(app.getHttpServer()).get('/products/3').expect(200);
+    expect(after.body.stock).toBe(before.body.stock - 2);
+  });
+
+  it('a failed order does not take any stock', async () => {
+    // Arrange: read the stock now
+    const before = await request(app.getHttpServer()).get('/products/3').expect(200);
+
+    // Act 1: ask for 1 more than the shop has -> 400, nothing saved
+    await request(app.getHttpServer())
+      .post('/orders')
+      .send({ userId: 1, items: [{ productId: 3, quantity: before.body.stock + 1 }] })
+      .expect(400);
+
+    // Act 2: user 999 does not exist -> the database refuses the order -> 500
+    // the stock change is in the same transaction, so it must be undone too
+    await request(app.getHttpServer())
+      .post('/orders')
+      .send({ userId: 999, items: [{ productId: 3, quantity: 1 }] })
+      .expect(500);
+
+    // Assert: the stock did not change
+    const after = await request(app.getHttpServer()).get('/products/3').expect(200);
+    expect(after.body.stock).toBe(before.body.stock);
+  });
 });
