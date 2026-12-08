@@ -15,9 +15,8 @@ Content-Type: application/json
 
 {
     "userId": 3,
-    "total": 6998,
     "items": [
-        { "productId": 4, "quantity": 2, "price": 3499 }
+        { "productId": 4, "quantity": 2 }
     ]
 }
 
