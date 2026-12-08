@@ -75,3 +75,11 @@
   align-items: center;
   justify-content: center;
 }
+
+.header-search {
+  width: 260px;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font: inherit;
+}
