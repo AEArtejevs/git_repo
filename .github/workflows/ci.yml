@@ -207,3 +207,60 @@ jobs:
       # 8. Start the app and send real requests to it
       - name: Integration tests
         run: pnpm test:e2e
+
+  # FOURTH JOB: E2E tests (the files in frontend/e2e/).
+  # We start the whole shop: database, backend and website.
+  # Then Chrome clicks through it like a customer.
+  e2e:
+    runs-on: ubuntu-latest # a fresh Linux computer from GitHub (Chrome is already on it)
+    timeout-minutes: 10 # stop if something hangs
+    defaults:
+      run:
+        working-directory: frontend # run every command inside frontend/
+
+    steps:
+      # 1. Download our code
+      - name: Get the code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # 2. Install pnpm
+      - name: Install pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 10
+
+      # 3. Install Node.js and remember downloaded packages
+      - name: Install Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
+
+      # 4. Install the same package versions as on our laptop
+      - name: Install packages
+        run: pnpm install --frozen-lockfile
+
+      # 5. Start the database and the backend with Docker, the same way as on our laptop
+      - name: Start the database and the backend
+        run: docker compose up -d --build
+        working-directory: online-shop
+
+      # 6. Wait until the backend answers (it needs a few seconds to start)
+      - name: Wait for the backend
+        run: curl --fail --silent --show-error --retry 30 --retry-delay 2 --retry-all-errors http://localhost:3000/health
+
+      # 7. Fill the tables with the test data from prisma/seed.ts
+      - name: Load seed data
+        run: docker compose exec -T api pnpm exec prisma db seed
+        working-directory: online-shop
+
+      # 8. Start the website and let Chrome click through it
+      - name: E2E tests
+        run: pnpm test:e2e
+
+      # 9. Only if something failed: show what the backend said, so we can find the reason
+      - name: Show backend logs
+        if: failure()
+        run: docker compose logs api
+        working-directory: online-shop
